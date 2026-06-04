@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Bootcamp — 0dan Ilovaga</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;
+  --surf:#0c0f1a;
+  --card:#111520;
+  --brd:#1e2438;
+  --brd2:#2a3050;
+  --acc:#00e5ff;
+  --acc2:#b8ff57;
+  --acc3:#ff4d6d;
+  --acc4:#ffd166;
+  --text:#dde3f8;
+  --muted:#5a6380;
+  --muted2:#8892b0;
+  --code:#070b18;
+  --r:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0
+}
+
+/* GLOW BLOBS */
+.blob1,.blob2{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:.15}
+.blob1{width:500px;height:500px;background:var(--acc);top:-150px;left:-100px}
+.blob2{width:400px;height:400px;background:#7c3aed;bottom:-100px;right:-100px}
+
+/* ======= SIDEBAR ======= */
+#sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:300px;
+  background:rgba(12,15,26,.95);
+  border-right:1px solid var(--brd);
+  backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;
+  z-index:100;overflow:hidden;
+  transition:transform .3s cubic-bezier(.4,0,.2,1)
+}
+.sb-logo{padding:28px 24px 20px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.sb-logo-mark{
+  display:flex;align-items:center;gap:10px;margin-bottom:6px
+}
+.logo-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:linear-gradient(135deg,var(--acc),#7c3aed);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0
+}
+.sb-title{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.sb-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-left:46px}
+
+/* XP BAR */
+.xp-block{padding:16px 24px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.xp-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase}
+.xp-val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--acc);font-weight:700}
+.xp-track{height:5px;background:var(--brd2);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:3px;transition:width .6s ease;width:0%}
+.xp-sub{font-size:11px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace}
+
+/* NAV */
+.sb-nav{flex:1;overflow-y:auto;padding:12px 0}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:3px}
+.sb-section-label{
+  padding:12px 24px 6px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  color:var(--muted);letter-spacing:2px;text-transform:uppercase
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 24px;cursor:pointer;
+  border-left:3px solid transparent;
+  transition:all .2s;position:relative;
+  user-select:none
+}
+.nav-item:hover{background:rgba(0,229,255,.04)}
+.nav-item.active{background:rgba(0,229,255,.07);border-left-color:var(--acc)}
+.nav-item.done .ni-icon{background:var(--acc2);color:#000}
+.nav-item.active .ni-icon{background:var(--acc);color:#000;box-shadow:0 0 12px rgba(0,229,255,.4)}
+.ni-icon{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--brd2);color:var(--muted2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;
+  transition:all .3s
+}
+.ni-info{flex:1}
+.ni-title{font-size:13px;font-weight:600;color:var(--muted2);transition:color .2s;line-height:1.3}
+.nav-item.active .ni-title,.nav-item.done .ni-title{color:var(--text)}
+.ni-tag{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px}
+.ni-xp{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  padding:2px 7px;border-radius:10px;
+  background:rgba(184,255,87,.1);color:var(--acc2);
+  flex-shrink:0
+}
+.nav-item.done .ni-xp{background:rgba(184,255,87,.15)}
+.nav-lock{color:var(--muted);font-size:12px}
+
+/* ======= MAIN ======= */
+#main{margin-left:300px;position:relative;z-index:1;min-height:100vh}
+
+/* TOP BAR */
+.topbar{
+  padding:20px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--brd);
+  background:rgba(6,8,16,.7);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:50
+}
+.tb-left{display:flex;align-items:center;gap:12px}
+.menu-btn{
+  display:none;background:var(--card);border:1px solid var(--brd);
+  color:var(--text);width:36px;height:36px;border-radius:6px;
+  font-size:16px;cursor:pointer;align-items:center;justify-content:center
+}
+.tb-badge{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:4px 12px;border:1px solid var(--acc);border-radius:20px;
+  color:var(--acc);letter-spacing:1px;text-transform:uppercase
+}
+.tb-title{font-size:18px;font-weight:800;color:#fff}
+.tb-right{display:flex;align-items:center;gap:16px}
+.tb-xp{
+  font-family:'JetBrains Mono',monospace;font-size:14px;
+  color:var(--acc4);font-weight:700
+}
+.streak{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted2)}
+
+/* ======= PAGE ======= */
+.page{display:none;animation:fadeUp .35s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{padding:48px 48px 0;max-width:860px}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--muted2);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:16px
+}
+.hero-tag span{width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-h{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:16px}
+.hero-h em{color:var(--acc);font-style:normal}
+.hero-p{font-size:15px;color:var(--muted2);line-height:1.75;max-width:580px;margin-bottom:0}
+
+/* CONTENT */
+.content{padding:32px 48px 80px;max-width:860px}
+
+/* SECTION HEADING */
+.sh{
+  font-size:13px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;letter-spacing:2px;
+  color:var(--acc);margin:36px 0 16px;
+  display:flex;align-items:center;gap:10px
+}
+.sh::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+/* INFO CARDS */
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.ic{
+  background:var(--card);border:1px solid var(--brd);
+  border-radius:var(--r);padding:18px;
+  transition:border-color .2s,transform .2s
+}
+.ic:hover{border-color:var(--brd2);transform:translateY(-2px)}
+.ic-icon{font-size:24px;margin-bottom:10px}
+.ic-title{font-size:13px;font-weight:700;color:var(--acc4);margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.ic-text{font-size:13px;color:var(--muted2);line-height:1.6}
+
+/* CODE BLOCK */
+.cb{
+  background:var(--code);border:1px solid var(--brd);
+  border-radius:var(--r);overflow:hidden;margin:16px 0;
+  position:relative
+}
+.cb-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--surf);
+  border-bottom:1px solid var(--brd)
+}
+.cb-dots{display:flex;gap:6px}
+.cb-dots span{width:10px;height:10px;border-radius:50%}
+.cb-dots span:nth-child(1){background:#ff5f57}
+.cb-dots span:nth-child(2){background:#febc2e}
+.cb-dots span:nth-child(3){background:#28c840}
+.cb-lang{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.cb pre{
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  line-height:1.8;color:#9ab;
+  padding:20px 20px;white-space:pre-wrap;overflow-x:auto
+}
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}
+.num{color:#f78c6c}.cmt{color:#4a5568;font-style:italic}
+.op{color:#89ddff}.var{color:#f07178}.prop{color:#ffcb6b}
+.bool{color:#ff5370}
+
+/* EXERCISE */
+.ex{
+  background:var(--card);border:1px solid var(--brd);
+  border-radius:12px;overflow:hidden;margin:16px 0
+}
+.ex-head{
+  padding:14px 20px;background:var(--surf);
+  border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.ex-num{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--acc);font-weight:700
+}
+.ex-xp{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:3px 10px;border-radius:10px;
+  background:rgba(184,255,87,.1);color:var(--acc2)
+}
+.ex-task{
+  padding:16px 20px 14px;
+  font-size:14px;color:var(--muted2);line-height:1.7;
+  border-bottom:1px solid var(--brd)
+}
+.ex-task strong{color:var(--text)}
+.ex-task code{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:rgba(0,229,255,.07);color:var(--acc);
+  padding:1px 6px;border-radius:4px
+}
+.editor{
+  width:100%;background:var(--code);border:none;outline:none;
+  color:#c3e88d;font-family:'JetBrains Mono',monospace;
+  font-size:13px;line-height:1.7;padding:16px 20px;
+  resize:vertical;min-height:110px
+}
+.ex-footer{
+  padding:10px 20px;display:flex;align-items:center;
+  gap:10px;flex-wrap:wrap;border-top:1px solid var(--brd)
+}
+.run-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--acc);color:#000;border:none;
+  padding:9px 20px;border-radius:6px;cursor:pointer;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  transition:all .2s
+}
+.run-btn:hover{background:#33ecff;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,229,255,.3)}
+.run-btn:active{transform:translateY(0)}
+.hint-btn{
+  background:transparent;color:var(--muted2);
+  border:1px solid var(--brd2);padding:8px 14px;
+  border-radius:6px;cursor:pointer;font-size:12px;
+  transition:all .2s;font-family:'JetBrains Mono',monospace
+}
+.hint-btn:hover{border-color:var(--acc4);color:var(--acc4)}
+.reset-btn{
+  background:transparent;color:var(--muted);border:1px solid var(--brd);
+  padding:8px 14px;border-radius:6px;cursor:pointer;font-size:12px;
+  transition:all .2s;font-family:'JetBrains Mono',monospace;margin-left:auto
+}
+.reset-btn:hover{border-color:var(--acc3);color:var(--acc3)}
+.hint-box{
+  display:none;margin:0 20px 12px;
+  background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.2);
+  border-radius:6px;padding:12px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--acc4);
+  line-height:1.6
+}
+.hint-box.show{display:block}
+.output{
+  border-top:1px solid var(--brd);
+  padding:12px 20px;font-family:'JetBrains Mono',monospace;
+  font-size:12px;min-height:36px;display:none;line-height:1.6
+}
+.output.show{display:block}
+.o-label{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.o-log{color:var(--text)}
+.o-ok{color:var(--acc2)}
+.o-err{color:var(--acc3)}
+.o-warn{color:var(--acc4)}
+
+/* CONGRATS */
+.congrats{
+  display:none;
+  background:linear-gradient(135deg,rgba(0,229,255,.06),rgba(184,255,87,.06));
+  border:1px solid rgba(184,255,87,.25);
+  border-radius:12px;padding:28px;margin:16px 0;
+  text-align:center;animation:fadeUp .4s ease
+}
+.congrats.show{display:block}
+.cg-emoji{font-size:42px;margin-bottom:10px}
+.cg-title{font-size:22px;font-weight:800;color:var(--acc2);margin-bottom:8px}
+.cg-text{font-size:14px;color:var(--muted2);margin-bottom:12px}
+.cg-xp{
+  display:inline-block;background:var(--acc2);color:#000;
+  font-family:'JetBrains Mono',monospace;font-weight:700;
+  padding:5px 16px;border-radius:20px;font-size:13px
+}
+
+/* NEXT BTN */
+.next-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;color:var(--acc);border:2px solid var(--acc);
+  padding:14px 32px;border-radius:8px;cursor:pointer;
+  font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:800;
+  transition:all .25s;margin-top:32px;letter-spacing:.3px
+}
+.next-btn:hover{background:var(--acc);color:#000;transform:translateX(4px);box-shadow:0 4px 24px rgba(0,229,255,.25)}
+.next-btn svg{transition:transform .25s}
+.next-btn:hover svg{transform:translateX(4px)}
+
+/* FINAL */
+.final-screen{
+  padding:60px 48px;text-align:center;max-width:700px;margin:0 auto
+}
+.final-icon{font-size:64px;margin-bottom:20px}
+.final-title{font-size:48px;font-weight:800;letter-spacing:-2px;margin-bottom:16px}
+.final-title em{color:var(--acc);font-style:normal}
+.final-p{font-size:16px;color:var(--muted2);line-height:1.7;margin-bottom:32px}
+.final-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px
+}
+.fstat{
+  background:var(--card);border:1px solid var(--brd);
+  border-radius:var(--r);padding:20px
+}
+.fstat-n{font-size:36px;font-weight:800;color:var(--acc4);font-family:'JetBrains Mono',monospace}
+.fstat-l{font-size:12px;color:var(--muted2);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+/* APP PREVIEW */
+.app-preview{
+  background:var(--card);border:1px solid var(--brd);
+  border-radius:12px;overflow:hidden;margin:16px 0
+}
+.ap-bar{
+  padding:10px 16px;background:var(--surf);
+  border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;gap:10px
+}
+.ap-dots{display:flex;gap:5px}
+.ap-dots span{width:10px;height:10px;border-radius:50%}
+.ap-dots span:nth-child(1){background:#ff5f57}
+.ap-dots span:nth-child(2){background:#febc2e}
+.ap-dots span:nth-child(3){background:#28c840}
+.ap-url{
+  flex:1;background:var(--brd);border-radius:4px;
+  padding:3px 10px;font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--muted2)
+}
+.ap-body{padding:20px}
+
+/* LIVE APP */
+.live-app{
+  background:#fff;border-radius:8px;overflow:hidden;
+  font-family:sans-serif;color:#111
+}
+.la-header{background:#1a1a2e;color:#fff;padding:14px 20px;font-weight:700;font-size:16px}
+.la-body{padding:16px}
+.la-input{
+  width:100%;border:2px solid #e2e8f0;border-radius:6px;
+  padding:10px 14px;font-size:14px;outline:none;margin-bottom:10px
+}
+.la-input:focus{border-color:#667eea}
+.la-btn{
+  background:#667eea;color:#fff;border:none;
+  border-radius:6px;padding:10px 20px;cursor:pointer;font-size:14px;font-weight:600;
+  margin-right:8px
+}
+.la-list{list-style:none;margin-top:12px}
+.la-list li{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:6px;margin-bottom:6px;
+  background:#f7f8fc;font-size:14px;
+}
+.la-del{background:#fee2e2;color:#ef4444;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px}
+.la-empty{color:#94a3b8;text-align:center;padding:20px;font-size:13px}
+.la-stats{display:flex;gap:12px;margin-top:12px}
+.la-stat{flex:1;background:#f0f9ff;border-radius:6px;padding:10px;text-align:center}
+.la-stat-n{font-size:22px;font-weight:800;color:#0ea5e9}
+.la-stat-l{font-size:11px;color:#64748b;margin-top:2px}
+
+/* TAG */
+.tag{
+  display:inline-block;font-size:11px;
+  font-family:'JetBrains Mono',monospace;
+  padding:2px 8px;border-radius:4px;
+  background:rgba(0,229,255,.08);color:var(--acc);
+  border:1px solid rgba(0,229,255,.15);margin:2px
+}
+.tag.g{background:rgba(184,255,87,.08);color:var(--acc2);border-color:rgba(184,255,87,.15)}
+.tag.y{background:rgba(255,209,102,.08);color:var(--acc4);border-color:rgba(255,209,102,.15)}
+.tag.r{background:rgba(255,77,109,.08);color:var(--acc3);border-color:rgba(255,77,109,.15)}
+
+/* PROGRESS STEPS */
+.steps{display:flex;gap:0;margin:16px 0}
+.step{
+  flex:1;text-align:center;position:relative;
+}
+.step::before{
+  content:'';position:absolute;top:15px;left:50%;right:-50%;
+  height:2px;background:var(--brd2)
+}
+.step:last-child::before{display:none}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--brd2);border:2px solid var(--brd2);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 8px;font-size:13px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;color:var(--muted);
+  position:relative;z-index:1;transition:all .3s
+}
+.step.done .step-dot{background:var(--acc2);border-color:var(--acc2);color:#000}
+.step.active .step-dot{background:var(--acc);border-color:var(--acc);color:#000;box-shadow:0 0 16px rgba(0,229,255,.4)}
+.step-label{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  .hero,.content{padding-left:20px;padding-right:20px}
+  .topbar{padding:12px 20px}
+  .menu-btn{display:flex}
+  .hero-h{font-size:30px}
+  .final-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="blob1"></div>
+<div class="blob2"></div>
+
+<!-- ============ SIDEBAR ============ -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">
+      <div class="logo-icon">⚡</div>
+      <div class="sb-title">JS Bootcamp</div>
+    </div>
+    <div class="sb-sub">0dan Ilovaga · 10 Dars</div>
+  </div>
+  <div class="xp-block">
+    <div class="xp-row">
+      <div class="xp-label">Umumiy XP</div>
+      <div class="xp-val" id="sbXP">0 XP</div>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="sbBar"></div></div>
+    <div class="xp-sub" id="sbProgress">0 / 10 dars yakunlandi</div>
+  </div>
+  <div class="sb-nav" id="sbNav">
+    <!-- injected by JS -->
+  </div>
+</div>
+
+<!-- ============ MAIN ============ -->
+<div id="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <span class="tb-badge" id="tbBadge">Dars 1</span>
+      <span class="tb-title" id="tbTitle">JavaScript nima?</span>
+    </div>
+    <div class="tb-right">
+      <div class="streak">🔥 <span id="streakCount">0</span> seriya</div>
+      <div class="tb-xp" id="tbXP">0 XP</div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 0: JS nima ===================== -->
+  <div class="page active" id="page-0">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 01 · Kirish</div>
+      <h1 class="hero-h">JavaScript <em>nima</em> va u qayerda ishlaydi?</h1>
+      <p class="hero-p">Veb-dunyo 3 tildan iborat: HTML — suyak, CSS — tashqi ko'rinish, JavaScript — hayot. Ushbu kursda siz noldan o'z <strong style="color:var(--acc)">To-Do ilovangizni</strong> yasashni o'rganasiz.</p>
+    </div>
+    <div class="content">
+      <div class="cards-row">
+        <div class="ic"><div class="ic-icon">🌐</div><div class="ic-title">Brauzerda</div><div class="ic-text">Har bir veb-brauzer JS ni o'qiy oladi — hech qanday o'rnatish kerak emas.</div></div>
+        <div class="ic"><div class="ic-icon">🖥️</div><div class="ic-title">Serverdа</div><div class="ic-text">Node.js orqali server tomonda ham ishlatiladi — backend ham shu tilda.</div></div>
+        <div class="ic"><div class="ic-icon">📱</div><div class="ic-title">Ilovada</div><div class="ic-text">React Native bilan mobil, Electron bilan desktop ilova yaratiladi.</div></div>
+      </div>
+
+      <div class="sh">Birinchi Kod</div>
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// console.log() — konsolga ma'lumot chiqaradi</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Salom, Dunyo!"</span>);
+
+<span class="cmt">// Raqam chiqarish</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">2024</span>);
+
+<span class="cmt">// Hisob-kitob</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="num">10</span> <span class="op">+</span> <span class="num">5</span>); <span class="cmt">// 15</span>
+
+<span class="cmt">// Bir nechta qiymat</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Yosh:"</span>, <span class="num">20</span>);</pre>
+      </div>
+
+      <div class="sh">Mashq #1</div>
+      <div class="ex">
+        <div class="ex-head">
+          <div class="ex-num">⚡ Mashq 1 — Salom Dunyo</div>
+          <div class="ex-xp">+20 XP</div>
+        </div>
+        <div class="ex-task"><strong>Vazifa:</strong> console.log() yordamida o'z ismingizni va yoshingizni alohida-alohida ekranga chiqaring.</div>
+        <textarea class="editor" id="e0" placeholder='console.log("Ismingiz");&#10;console.log(yosh);'></textarea>
+        <div class="hint-box" id="h0">💡 Masalan: console.log("Oybek"); console.log(20);</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(0)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(0)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(0)">↺ Reset</button>
+        </div>
+        <div class="output" id="o0"></div>
+      </div>
+      <div class="congrats" id="c0">
+        <div class="cg-emoji">🎉</div>
+        <div class="cg-title">Zo'r boshlash!</div>
+        <div class="cg-text">Birinchi JavaScript kodingizni yozdingiz. console.log() siz doim ishlatadigan vositangiz bo'ladi!</div>
+        <div class="cg-xp">+20 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(1)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 1: O'zgaruvchilar ===================== -->
+  <div class="page" id="page-1">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 02 · Asoslar</div>
+      <h1 class="hero-h">O'zgaruvchilar: <em>let, const, var</em></h1>
+      <p class="hero-p">O'zgaruvchi — ma'lumot saqlash uchun nomlangan "quti". Ilovangizda foydalanuvchi ismi, vazifalar ro'yxati — hammasi o'zgaruvchida saqlanadi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// let — o'zgarishi mumkin</span>
+<span class="kw">let</span> <span class="var">ism</span> = <span class="str">"Oybek"</span>;
+<span class="var">ism</span> = <span class="str">"Ali"</span>; <span class="cmt">// Ruxsat bor ✅</span>
+
+<span class="cmt">// const — o'zgarmaydigan (doimiy)</span>
+<span class="kw">const</span> <span class="var">SAYT</span> = <span class="str">"jsbootcamp.uz"</span>;
+<span class="cmt">// SAYT = "boshqa"; ❌ Xato!</span>
+
+<span class="cmt">// Template literal (yangi usul)</span>
+<span class="kw">const</span> <span class="var">yosh</span> = <span class="num">25</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`Men </span><span class="op">${</span><span class="var">ism</span><span class="op">}</span><span class="str">, yoshim </span><span class="op">${</span><span class="var">yosh</span><span class="op">}</span><span class="str">`</span>);
+<span class="cmt">// Men Ali, yoshim 25</span></pre>
+      </div>
+      <div class="cards-row">
+        <div class="ic"><div class="ic-icon">📦</div><div class="ic-title">let</div><div class="ic-text">Qayta o'zgartirilishi mumkin. Tsikllar va o'zgaruvchan qiymatlar uchun.</div></div>
+        <div class="ic"><div class="ic-icon">🔒</div><div class="ic-title">const</div><div class="ic-text">Bir marta o'rnatiladi. Odatda shu tavsiya qilinadi.</div></div>
+        <div class="ic"><div class="ic-icon">⚠️</div><div class="ic-title">var</div><div class="ic-text">Eski usul. Yangi kodda ishlatmang — chalkashtirib yuboradi.</div></div>
+      </div>
+
+      <div class="sh">Mashq #2</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 2 — O'zgaruvchilar</div><div class="ex-xp">+25 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>let</code> bilan ism, <code>const</code> bilan tug'ilgan yil saqlang. Template literal ishlatib: <code>"Men [ism], [yil]yilda tug'ilganman"</code> chiqaring.</div>
+        <textarea class="editor" id="e1" placeholder="let ism = ...;&#10;const yil = ...;&#10;console.log(`Men ${ism}, ...`);"></textarea>
+        <div class="hint-box" id="h1">💡 let ism = "Oybek"; const yil = 2000; console.log(`Men ${ism}, ${yil}yilda tug'ilganman`);</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(1)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(1)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(1)">↺ Reset</button>
+        </div>
+        <div class="output" id="o1"></div>
+      </div>
+      <div class="congrats" id="c1">
+        <div class="cg-emoji">🌟</div><div class="cg-title">Mukammal!</div>
+        <div class="cg-text">Template literal — professional JS dasturchilari har kuni ishlatadigan usul!</div>
+        <div class="cg-xp">+25 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(2)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 2: Funksiyalar ===================== -->
+  <div class="page" id="page-2">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 03 · Funksiyalar</div>
+      <h1 class="hero-h">Funksiyalar — <em>kodni qayta ishlating</em></h1>
+      <p class="hero-p">Funksiya — bir marta yozing, ming marta ishlating. Ilova mantiqining 90% funksiyalarda bo'ladi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// 1. Oddiy funksiya</span>
+<span class="kw">function</span> <span class="fn">salom</span>(<span class="var">ism</span>) {
+  <span class="kw">return</span> <span class="str">`Salom, </span><span class="op">${</span><span class="var">ism</span><span class="op">}</span><span class="str">!`</span>;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">salom</span>(<span class="str">"Oybek"</span>)); <span class="cmt">// Salom, Oybek!</span>
+
+<span class="cmt">// 2. Arrow funksiya (zamonaviy)</span>
+<span class="kw">const</span> <span class="fn">qoshish</span> = (<span class="var">a</span>, <span class="var">b</span>) <span class="op">=></span> <span class="var">a</span> <span class="op">+</span> <span class="var">b</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">qoshish</span>(<span class="num">5</span>, <span class="num">3</span>)); <span class="cmt">// 8</span>
+
+<span class="cmt">// 3. Default parametr</span>
+<span class="kw">const</span> <span class="fn">greeting</span> = (<span class="var">ism</span> <span class="op">=</span> <span class="str">"mehmon"</span>) <span class="op">=></span> <span class="str">`Xush kelibsiz, </span><span class="op">${</span><span class="var">ism</span><span class="op">}</span><span class="str">!`</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">greeting</span>()); <span class="cmt">// Xush kelibsiz, mehmon!</span></pre>
+      </div>
+
+      <div class="sh">Mashq #3</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 3 — BMI Kalkulyator</div><div class="ex-xp">+30 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>bmi(vazn, boy)</code> arrow funksiyasi yozing. Formula: <code>vazn / (boy * boy)</code>. BMI ni <strong>2 kasrgacha</strong> yaxlitlab (toFixed) chiqaring.</div>
+        <textarea class="editor" id="e2" placeholder="const bmi = (vazn, boy) => {&#10;  const natija = ...;&#10;  return natija.toFixed(2);&#10;};&#10;console.log(bmi(70, 1.75));"></textarea>
+        <div class="hint-box" id="h2">💡 const bmi = (v, b) => (v / (b * b)).toFixed(2); console.log(bmi(70, 1.75)); // 22.86</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(2)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(2)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(2)">↺ Reset</button>
+        </div>
+        <div class="output" id="o2"></div>
+      </div>
+      <div class="congrats" id="c2">
+        <div class="cg-emoji">🔥</div><div class="cg-title">Ajoyib!</div>
+        <div class="cg-text">Arrow funksiya — zamonaviy JS ning asosi. Siz endi professional yozish uslubini bilasiz!</div>
+        <div class="cg-xp">+30 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(3)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 3: Massivlar ===================== -->
+  <div class="page" id="page-3">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 04 · Massivlar</div>
+      <h1 class="hero-h">Array — <em>ro'yxat bilan ishlash</em></h1>
+      <p class="hero-p">Ilovamizda vazifalar ro'yxati — bu massiv. Array metódlarini bilish — professional dasturchi belgisi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="kw">const</span> <span class="var">vazifalar</span> = [<span class="str">"Dars o'qi"</span>, <span class="str">"Mashq qil"</span>, <span class="str">"Kod yoz"</span>];
+
+<span class="cmt">// Elementga kirish</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">vazifalar</span>[<span class="num">0</span>]); <span class="cmt">// "Dars o'qi"</span>
+
+<span class="cmt">// Qo'shish / o'chirish</span>
+<span class="var">vazifalar</span>.<span class="fn">push</span>(<span class="str">"Kitob o'qi"</span>); <span class="cmt">// oxiriga qo'sh</span>
+<span class="var">vazifalar</span>.<span class="fn">pop</span>();           <span class="cmt">// oxirgisini o'chir</span>
+
+<span class="cmt">// forEach — har birini aylanib chiq</span>
+<span class="var">vazifalar</span>.<span class="fn">forEach</span>((<span class="var">v</span>, <span class="var">i</span>) <span class="op">=></span> {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`</span><span class="op">${</span><span class="var">i</span><span class="op">+</span><span class="num">1</span><span class="op">}</span><span class="str">. </span><span class="op">${</span><span class="var">v</span><span class="op">}</span><span class="str">`</span>);
+});
+
+<span class="cmt">// filter — shart bo'yicha filtrlash</span>
+<span class="kw">const</span> <span class="var">uzun</span> = <span class="var">vazifalar</span>.<span class="fn">filter</span>(<span class="var">v</span> <span class="op">=></span> <span class="var">v</span>.<span class="prop">length</span> <span class="op">></span> <span class="num">7</span>);
+
+<span class="cmt">// map — o'zgartirib yangi massiv hosil qil</span>
+<span class="kw">const</span> <span class="var">KATTA</span> = <span class="var">vazifalar</span>.<span class="fn">map</span>(<span class="var">v</span> <span class="op">=></span> <span class="var">v</span>.<span class="fn">toUpperCase</span>());</pre>
+      </div>
+
+      <div class="sh">Mashq #4</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 4 — Array metodlari</div><div class="ex-xp">+35 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>sonlar</code> massivi yarating: [3, 7, 2, 9, 4, 6]. Keyin: 1) barcha sonlarni chiqaring 2) 5 dan katta sonlarni filter qiling 3) jami yig'indini (reduce) toping.</div>
+        <textarea class="editor" id="e3" placeholder="const sonlar = [3, 7, 2, 9, 4, 6];&#10;&#10;// 1. Chiqarish&#10;sonlar.forEach(s => console.log(s));&#10;&#10;// 2. Filter&#10;&#10;// 3. Yig'indi"></textarea>
+        <div class="hint-box" id="h3">💡 const katta = sonlar.filter(s => s > 5); const yigindi = sonlar.reduce((sum, s) => sum + s, 0); console.log(katta, yigindi);</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(3)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(3)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(3)">↺ Reset</button>
+        </div>
+        <div class="output" id="o3"></div>
+      </div>
+      <div class="congrats" id="c3">
+        <div class="cg-emoji">💥</div><div class="cg-title">Pro darajaga o'tdingiz!</div>
+        <div class="cg-text">map, filter, reduce — bu uchlik bilan siz har qanday ro'yxat bilan ishlashingiz mumkin!</div>
+        <div class="cg-xp">+35 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(4)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 4: Obyektlar ===================== -->
+  <div class="page" id="page-4">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 05 · Obyektlar</div>
+      <h1 class="hero-h">Object — <em>murakkab ma'lumot</em></h1>
+      <p class="hero-p">Ilovada har bir vazifada id, matn, holat — bu obyekt. JavaScript ning eng muhim tuzilmasi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// Obyekt yaratish</span>
+<span class="kw">const</span> <span class="var">vazifa</span> = {
+  <span class="prop">id</span>: <span class="num">1</span>,
+  <span class="prop">matn</span>: <span class="str">"Dars o'rgan"</span>,
+  <span class="prop">bajarildi</span>: <span class="bool">false</span>,
+  <span class="prop">sana</span>: <span class="str">"2024-01-15"</span>
+};
+
+<span class="cmt">// Xususiyatga kirish</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">vazifa</span>.<span class="prop">matn</span>);     <span class="cmt">// "Dars o'rgan"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">vazifa</span>[<span class="str">"id"</span>]);   <span class="cmt">// 1</span>
+
+<span class="cmt">// Spread operator (nusxa olish)</span>
+<span class="kw">const</span> <span class="var">yangi</span> = { ...<span class="var">vazifa</span>, <span class="prop">bajarildi</span>: <span class="bool">true</span> };
+
+<span class="cmt">// Destructuring</span>
+<span class="kw">const</span> { <span class="var">matn</span>, <span class="var">bajarildi</span> } = <span class="var">vazifa</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">matn</span>, <span class="var">bajarildi</span>);</pre>
+      </div>
+
+      <div class="sh">Mashq #5</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 5 — Talaba obyekti</div><div class="ex-xp">+35 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>talaba</code> obyekti yarating (ism, yosh, fan, ball xususiyatlari bilan). Destructuring orqali ism va ballni olib, template literal bilan chiqaring.</div>
+        <textarea class="editor" id="e4" placeholder="const talaba = {&#10;  ism: '...',&#10;  yosh: ...,&#10;  fan: '...',&#10;  ball: ...&#10;};&#10;const { ism, ball } = talaba;&#10;console.log(`${ism} ...`);"></textarea>
+        <div class="hint-box" id="h4">💡 const talaba = {ism:"Oybek",yosh:20,fan:"JS",ball:95}; const {ism,ball} = talaba; console.log(`${ism} ning bali: ${ball}`);</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(4)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(4)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(4)">↺ Reset</button>
+        </div>
+        <div class="output" id="o4"></div>
+      </div>
+      <div class="congrats" id="c4">
+        <div class="cg-emoji">🚀</div><div class="cg-title">Zo'r!</div>
+        <div class="cg-text">Destructuring va spread — bu ikki narsa sizning kodingizni 2 barobar qisqartiradi!</div>
+        <div class="cg-xp">+35 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(5)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 5: DOM ===================== -->
+  <div class="page" id="page-5">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 06 · DOM</div>
+      <h1 class="hero-h">DOM — <em>HTML ni boshqarish</em></h1>
+      <p class="hero-p">DOM (Document Object Model) — JS orqali HTML elementlarini o'zgartirish imkoniyati. Mana shu yerda interaktivlik boshlanadi!</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// Element topish</span>
+<span class="kw">const</span> <span class="var">tugma</span> = <span class="fn">document</span>.<span class="fn">getElementById</span>(<span class="str">"btn"</span>);
+<span class="kw">const</span> <span class="var">sarlavha</span> = <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"h1"</span>);
+
+<span class="cmt">// Matnni o'zgartirish</span>
+<span class="var">sarlavha</span>.<span class="prop">textContent</span> = <span class="str">"Yangi sarlavha!"</span>;
+
+<span class="cmt">// Style o'zgartirish</span>
+<span class="var">sarlavha</span>.<span class="prop">style</span>.<span class="prop">color</span> = <span class="str">"#00e5ff"</span>;
+
+<span class="cmt">// Yangi element qo'shish</span>
+<span class="kw">const</span> <span class="var">li</span> = <span class="fn">document</span>.<span class="fn">createElement</span>(<span class="str">"li"</span>);
+<span class="var">li</span>.<span class="prop">textContent</span> = <span class="str">"Yangi vazifa"</span>;
+<span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"ul"</span>).<span class="fn">appendChild</span>(<span class="var">li</span>);
+
+<span class="cmt">// Event listener — hodisa tinglash</span>
+<span class="var">tugma</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, () <span class="op">=></span> {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Tugma bosildi!"</span>);
+});</pre>
+      </div>
+
+      <div class="sh">Mashq #6 — Interaktiv</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 6 — DOM Amaliyot</div><div class="ex-xp">+40 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> Quyidagi kodda <code>sonac</code> ni har safar tugma bosilganda +1 oshirib, <code>#hisoblagich</code> elementiga ko'rsating. <code>document.getElementById</code> va <code>addEventListener</code> dan foydalaning.</div>
+        <textarea class="editor" id="e5" placeholder="let son = 0;&#10;const btn = document.getElementById('btn6');&#10;const el = document.getElementById('hisoblagich');&#10;&#10;btn.addEventListener('click', () => {&#10;  son++;&#10;  el.textContent = son;&#10;});"></textarea>
+        <div style="background:var(--surf);border-top:1px solid var(--brd);padding:14px 20px">
+          <p style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:10px">▸ TEST MUHITI</p>
+          <div style="display:flex;align-items:center;gap:16px">
+            <button id="btn6" style="background:var(--acc);color:#000;border:none;padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer;font-size:14px">+ Bosish</button>
+            <span style="font-size:28px;font-weight:800;color:var(--acc4);font-family:'JetBrains Mono',monospace" id="hisoblagich">0</span>
+          </div>
+        </div>
+        <div class="hint-box" id="h5">💡 btn.addEventListener('click', () => { son++; el.textContent = son; });</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="runDOM(5)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(5)">💡 Hint</button>
+          <button class="reset-btn" onclick="resetDOM5()">↺ Reset</button>
+        </div>
+        <div class="output" id="o5"></div>
+      </div>
+      <div class="congrats" id="c5">
+        <div class="cg-emoji">🎮</div><div class="cg-title">Interaktivlik!</div>
+        <div class="cg-text">Endi siz HTML va JS ni bog'lay olasiz. Bu — haqiqiy veb-dasturlash!</div>
+        <div class="cg-xp">+40 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(6)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 6: LocalStorage ===================== -->
+  <div class="page" id="page-6">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 07 · Saqlash</div>
+      <h1 class="hero-h">LocalStorage — <em>ma'lumot saqlash</em></h1>
+      <p class="hero-p">Foydalanuvchi sahifani yangilaganda ma'lumotlar yo'qolmasin — buning uchun localStorage ishlatiladi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// Saqlash (faqat string saqlaydi)</span>
+<span class="fn">localStorage</span>.<span class="fn">setItem</span>(<span class="str">"ism"</span>, <span class="str">"Oybek"</span>);
+
+<span class="cmt">// O'qish</span>
+<span class="kw">const</span> <span class="var">ism</span> = <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">"ism"</span>);
+
+<span class="cmt">// Obyekt/massiv saqlash → JSON</span>
+<span class="kw">const</span> <span class="var">vazifalar</span> = [<span class="str">"Dars"</span>, <span class="str">"Mashq"</span>];
+<span class="fn">localStorage</span>.<span class="fn">setItem</span>(<span class="str">"list"</span>, <span class="fn">JSON</span>.<span class="fn">stringify</span>(<span class="var">vazifalar</span>));
+
+<span class="cmt">// O'qish → parse</span>
+<span class="kw">const</span> <span class="var">list</span> = <span class="fn">JSON</span>.<span class="fn">parse</span>(<span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">"list"</span>));
+
+<span class="cmt">// O'chirish</span>
+<span class="fn">localStorage</span>.<span class="fn">removeItem</span>(<span class="str">"ism"</span>);
+<span class="fn">localStorage</span>.<span class="fn">clear</span>(); <span class="cmt">// hammasini o'chir</span></pre>
+      </div>
+
+      <div class="sh">Mashq #7</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 7 — Ma'lumot saqlash</div><div class="ex-xp">+40 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>saqlash(kalit, qiymat)</code> va <code>olish(kalit)</code> funksiyalarini yozing. saqlash → JSON.stringify, olish → JSON.parse. So'ng ism va yosh saqlang va qayta o'qing.</div>
+        <textarea class="editor" id="e6" placeholder="const saqlash = (k, v) => localStorage.setItem(k, JSON.stringify(v));&#10;const olish = (k) => JSON.parse(localStorage.getItem(k));&#10;&#10;saqlash('ism', 'Oybek');&#10;saqlash('yosh', 20);&#10;console.log(olish('ism'), olish('yosh'));"></textarea>
+        <div class="hint-box" id="h6">💡 const saqlash = (k,v) => localStorage.setItem(k, JSON.stringify(v)); const olish = k => JSON.parse(localStorage.getItem(k));</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(6)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(6)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(6)">↺ Reset</button>
+        </div>
+        <div class="output" id="o6"></div>
+      </div>
+      <div class="congrats" id="c6">
+        <div class="cg-emoji">💾</div><div class="cg-title">Ma'lumot saqlanadi!</div>
+        <div class="cg-text">Endi foydalanuvchi ma'lumotlari sahifa yangilanganda ham yo'qolmaydi. Ilovamiz uchun juda muhim!</div>
+        <div class="cg-xp">+40 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(7)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 7: Async/Fetch ===================== -->
+  <div class="page" id="page-7">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 08 · Async</div>
+      <h1 class="hero-h">Async/Await — <em>server bilan muloqot</em></h1>
+      <p class="hero-p">Haqiqiy ilova serverdan ma'lumot oladi. fetch() + async/await — buning eng zamonaviy usuli.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="cmt">// async funksiya — kutib turishi mumkin</span>
+<span class="kw">const</span> <span class="fn">malumoOl</span> = <span class="kw">async</span> () <span class="op">=></span> {
+  <span class="kw">try</span> {
+    <span class="cmt">// await — javob kelguncha kut</span>
+    <span class="kw">const</span> <span class="var">javob</span> = <span class="kw">await</span> <span class="fn">fetch</span>(
+      <span class="str">"https://jsonplaceholder.typicode.com/todos/1"</span>
+    );
+    <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="var">javob</span>.<span class="fn">json</span>();
+    
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Sarlavha:"</span>, <span class="var">data</span>.<span class="prop">title</span>);
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Bajarildi:"</span>, <span class="var">data</span>.<span class="prop">completed</span>);
+  } <span class="kw">catch</span> (<span class="var">xato</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Xato:"</span>, <span class="var">xato</span>.<span class="prop">message</span>);
+  }
+};
+
+<span class="fn">malumoOl</span>();</pre>
+      </div>
+
+      <div class="sh">Mashq #8</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 8 — API dan foydalanuvchi olish</div><div class="ex-xp">+45 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>https://jsonplaceholder.typicode.com/users/1</code> API dan foydalanuvchi ma'lumotlarini oling. Ismini va emailini chiqaring.</div>
+        <textarea class="editor" id="e7" placeholder="const foydalanuvchiOl = async () => {&#10;  const javob = await fetch('https://jsonplaceholder.typicode.com/users/1');&#10;  const data = await javob.json();&#10;  console.log('Ism:', data.name);&#10;  console.log('Email:', data.email);&#10;};&#10;foydalanuvchiOl();"></textarea>
+        <div class="hint-box" id="h7">💡 const f = async () => { const r = await fetch('https://jsonplaceholder.typicode.com/users/1'); const d = await r.json(); console.log(d.name, d.email); }; f();</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="runAsync(7)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(7)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(7)">↺ Reset</button>
+        </div>
+        <div class="output" id="o7"></div>
+      </div>
+      <div class="congrats" id="c7">
+        <div class="cg-emoji">🌍</div><div class="cg-title">Internet bilan bog'landingiz!</div>
+        <div class="cg-text">Endi siz real server bilan ishlay olasiz. Bu — to'liq funksional ilova yaratishning kaliti!</div>
+        <div class="cg-xp">+45 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(8)">Keyingi dars <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 8: Sinflar ===================== -->
+  <div class="page" id="page-8">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 09 · OOP</div>
+      <h1 class="hero-h">Class — <em>obyektga yo'naltirilgan</em></h1>
+      <p class="hero-p">Class yordamida ilova arxitekturasini tuzishni o'rganamiz. Haqiqiy ilovalar Class asosida quriladi.</p>
+    </div>
+    <div class="content">
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">JavaScript</div></div>
+        <pre><span class="kw">class</span> <span class="fn">Vazifa</span> {
+  <span class="fn">constructor</span>(<span class="var">matn</span>) {
+    <span class="kw">this</span>.<span class="prop">id</span> = <span class="fn">Date</span>.<span class="fn">now</span>();
+    <span class="kw">this</span>.<span class="prop">matn</span> = <span class="var">matn</span>;
+    <span class="kw">this</span>.<span class="prop">bajarildi</span> = <span class="bool">false</span>;
+  }
+
+  <span class="fn">bajar</span>() {
+    <span class="kw">this</span>.<span class="prop">bajarildi</span> = <span class="bool">true</span>;
+    <span class="kw">return</span> <span class="kw">this</span>; <span class="cmt">// zanjir uchun</span>
+  }
+
+  <span class="fn">toString</span>() {
+    <span class="kw">const</span> <span class="var">holat</span> = <span class="kw">this</span>.<span class="prop">bajarildi</span> ? <span class="str">"✅"</span> : <span class="str">"⏳"</span>;
+    <span class="kw">return</span> <span class="str">`</span><span class="op">${</span><span class="var">holat</span><span class="op">}</span><span class="str"> </span><span class="op">${</span><span class="kw">this</span>.<span class="prop">matn</span><span class="op">}</span><span class="str">`</span>;
+  }
+}
+
+<span class="kw">const</span> <span class="var">v1</span> = <span class="kw">new</span> <span class="fn">Vazifa</span>(<span class="str">"JS o'rgan"</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">v1</span>.<span class="fn">toString</span>()); <span class="cmt">// ⏳ JS o'rgan</span>
+<span class="var">v1</span>.<span class="fn">bajar</span>();
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">v1</span>.<span class="fn">toString</span>()); <span class="cmt">// ✅ JS o'rgan</span></pre>
+      </div>
+
+      <div class="sh">Mashq #9</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">⚡ Mashq 9 — Talaba klassi</div><div class="ex-xp">+45 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> <code>Talaba</code> klassi yarating. Constructor: ism, fan. Metod: <code>ball(son)</code> — ball qo'shadi. Metod: <code>holat()</code> — o'rtacha ballni qaytaradi. 3 ta ball qo'shib, holatni chiqaring.</div>
+        <textarea class="editor" id="e8" placeholder="class Talaba {&#10;  constructor(ism, fan) {&#10;    this.ism = ism;&#10;    this.fan = fan;&#10;    this.ballar = [];&#10;  }&#10;  ball(son) { this.ballar.push(son); return this; }&#10;  holat() {&#10;    const ortacha = this.ballar.reduce((a,b)=>a+b,0)/this.ballar.length;&#10;    return `${this.ism}: ${ortacha.toFixed(1)}`;&#10;  }&#10;}&#10;const t = new Talaba('Oybek','JS');&#10;t.ball(90).ball(85).ball(92);&#10;console.log(t.holat());"></textarea>
+        <div class="hint-box" id="h8">💡 class Talaba { constructor(i,f){this.ism=i;this.fan=f;this.ballar=[]} ball(s){this.ballar.push(s);return this} holat(){const o=this.ballar.reduce((a,b)=>a+b,0)/this.ballar.length; return `${this.ism}: ${o.toFixed(1)}`} }</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(8)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(8)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(8)">↺ Reset</button>
+        </div>
+        <div class="output" id="o8"></div>
+      </div>
+      <div class="congrats" id="c8">
+        <div class="cg-emoji">🏗️</div><div class="cg-title">Arxitekt!</div>
+        <div class="cg-text">OOP bilan dastur tuzilmangiz professional darajaga chiqdi. Endi yakuniy loyiha vaqti!</div>
+        <div class="cg-xp">+45 XP qo'shildi</div>
+      </div>
+      <button class="next-btn" onclick="go(9)">🏆 Yakuniy Loyiha!</button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE 9: FINAL PROJECT ===================== -->
+  <div class="page" id="page-9">
+    <div class="hero">
+      <div class="hero-tag"><span></span>Dars 10 · Yakuniy Loyiha</div>
+      <h1 class="hero-h">To-Do <em>Ilova</em> yasang!</h1>
+      <p class="hero-p">Barcha o'rganganlairizni qo'llang: DOM, massivlar, localStorage, class. Quyida tayyor ilova namunasi va kod bor. O'zingizniki ham yozing!</p>
+    </div>
+    <div class="content">
+      <div class="sh">Tayyor Ilova Namunasi</div>
+      <div class="app-preview">
+        <div class="ap-bar">
+          <div class="ap-dots"><span></span><span></span><span></span></div>
+          <div class="ap-url">📱 My Todo App — JavaScript bilan yaratilgan</div>
+        </div>
+        <div class="ap-body">
+          <div class="live-app">
+            <div class="la-header">📋 Mening Vazifalarim</div>
+            <div class="la-body">
+              <input class="la-input" id="todoInput" placeholder="Yangi vazifa qo'shing..." onkeypress="if(event.key==='Enter')addTodo()">
+              <div>
+                <button class="la-btn" onclick="addTodo()">+ Qo'shish</button>
+                <button class="la-btn" style="background:#10b981" onclick="clearDone()">✓ Bajarilganlarni o'chir</button>
+              </div>
+              <ul class="la-list" id="todoList"></ul>
+              <p class="la-empty" id="emptyMsg">Hozircha vazifa yo'q. Birinchini qo'shing! 🎯</p>
+              <div class="la-stats">
+                <div class="la-stat"><div class="la-stat-n" id="statTotal">0</div><div class="la-stat-l">Jami</div></div>
+                <div class="la-stat" style="background:#f0fdf4"><div class="la-stat-n" style="color:#10b981" id="statDone">0</div><div class="la-stat-l">Bajarildi</div></div>
+                <div class="la-stat" style="background:#fff7ed"><div class="la-stat-n" style="color:#f59e0b" id="statLeft">0</div><div class="la-stat-l">Qoldi</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh">Ilova Kodi</div>
+      <div class="cb">
+        <div class="cb-top"><div class="cb-dots"><span></span><span></span><span></span></div><div class="cb-lang">Yakuniy Loyiha Kodi</div></div>
+        <pre><span class="cmt">// ===== TODO ILOVA =====</span>
+
+<span class="kw">class</span> <span class="fn">TodoApp</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">this</span>.<span class="prop">vazifalar</span> = <span class="fn">JSON</span>.<span class="fn">parse</span>(
+      <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">"vazifalar"</span>)
+    ) <span class="op">||</span> [];
+    <span class="kw">this</span>.<span class="fn">render</span>();
+  }
+
+  <span class="fn">qoshish</span>(<span class="var">matn</span>) {
+    <span class="kw">if</span> (<span class="op">!</span><span class="var">matn</span>.<span class="fn">trim</span>()) <span class="kw">return</span>;
+    <span class="kw">this</span>.<span class="prop">vazifalar</span>.<span class="fn">push</span>({
+      <span class="prop">id</span>: <span class="fn">Date</span>.<span class="fn">now</span>(),
+      <span class="prop">matn</span>: <span class="var">matn</span>.<span class="fn">trim</span>(),
+      <span class="prop">bajarildi</span>: <span class="bool">false</span>
+    });
+    <span class="kw">this</span>.<span class="fn">saqlash</span>();
+    <span class="kw">this</span>.<span class="fn">render</span>();
+  }
+
+  <span class="fn">toggle</span>(<span class="var">id</span>) {
+    <span class="kw">this</span>.<span class="prop">vazifalar</span> = <span class="kw">this</span>.<span class="prop">vazifalar</span>.<span class="fn">map</span>(<span class="var">v</span> <span class="op">=></span>
+      <span class="var">v</span>.<span class="prop">id</span> <span class="op">===</span> <span class="var">id</span> ? {...<span class="var">v</span>, <span class="prop">bajarildi</span>: <span class="op">!</span><span class="var">v</span>.<span class="prop">bajarildi</span>} : <span class="var">v</span>
+    );
+    <span class="kw">this</span>.<span class="fn">saqlash</span>();
+    <span class="kw">this</span>.<span class="fn">render</span>();
+  }
+
+  <span class="fn">ochir</span>(<span class="var">id</span>) {
+    <span class="kw">this</span>.<span class="prop">vazifalar</span> = <span class="kw">this</span>.<span class="prop">vazifalar</span>.<span class="fn">filter</span>(<span class="var">v</span> <span class="op">=></span> <span class="var">v</span>.<span class="prop">id</span> <span class="op">!==</span> <span class="var">id</span>);
+    <span class="kw">this</span>.<span class="fn">saqlash</span>();
+    <span class="kw">this</span>.<span class="fn">render</span>();
+  }
+
+  <span class="fn">saqlash</span>() {
+    <span class="fn">localStorage</span>.<span class="fn">setItem</span>(
+      <span class="str">"vazifalar"</span>,
+      <span class="fn">JSON</span>.<span class="fn">stringify</span>(<span class="kw">this</span>.<span class="prop">vazifalar</span>)
+    );
+  }
+
+  <span class="fn">render</span>() {
+    <span class="kw">const</span> <span class="var">list</span> = <span class="fn">document</span>.<span class="fn">getElementById</span>(<span class="str">"list"</span>);
+    <span class="var">list</span>.<span class="prop">innerHTML</span> = <span class="kw">this</span>.<span class="prop">vazifalar</span>
+      .<span class="fn">map</span>(<span class="var">v</span> <span class="op">=></span> <span class="str">`
+        &lt;li onclick="app.toggle(</span><span class="op">${</span><span class="var">v</span>.<span class="prop">id</span><span class="op">}</span><span class="str">)"&gt;
+          </span><span class="op">${</span><span class="var">v</span>.<span class="prop">bajarildi</span> ? <span class="str">'✅'</span> : <span class="str">'⭕'</span><span class="op">}</span><span class="str"> </span><span class="op">${</span><span class="var">v</span>.<span class="prop">matn</span><span class="op">}</span><span class="str">
+        &lt;/li&gt;`</span>)
+      .<span class="fn">join</span>(<span class="str">""</span>);
+  }
+}
+
+<span class="kw">const</span> <span class="var">app</span> = <span class="kw">new</span> <span class="fn">TodoApp</span>();</pre>
+      </div>
+
+      <div class="sh">Mashq #10 — O'zingizning versiyangiz</div>
+      <div class="ex">
+        <div class="ex-head"><div class="ex-num">🏆 YAKUNIY MASHQ — Xususiyat qo'shing</div><div class="ex-xp">+100 XP</div></div>
+        <div class="ex-task"><strong>Vazifa:</strong> Quyidagi ilovaga <strong>muhimlik darajasi</strong> xususiyatini qo'shing: vazifa qo'shganda "muhim" / "oddiy" belgilash. muhimlar yuqorida ko'rsatilsin. <code>filter</code> va <code>sort</code> dan foydalaning.</div>
+        <textarea class="editor" id="e9" style="min-height:160px" placeholder="// Ilovamizni kengaytiring:&#10;// 1. Har bir vazifaga 'muhim: true/false' qo'shing&#10;// 2. sort() bilan muhimlarni yuqoriga qo'ying&#10;// 3. Muhim vazifalar 🔴, oddiylar 🟢 bilan belgilaning&#10;&#10;const vazifalar = [&#10;  { matn: 'Dars', muhim: true },&#10;  { matn: 'Choy ich', muhim: false }&#10;];&#10;&#10;const saralangan = vazifalar.sort((a,b) => b.muhim - a.muhim);&#10;saralangan.forEach(v => {&#10;  console.log(v.muhim ? '🔴' : '🟢', v.matn);&#10;});"></textarea>
+        <div class="hint-box" id="h9">💡 sort((a,b) => b.muhim - a.muhim) — muhimlar (true=1) oldin keladi, oddiylar (false=0) keyin.</div>
+        <div class="ex-footer">
+          <button class="run-btn" onclick="run(9)">▶ Run</button>
+          <button class="hint-btn" onclick="hint(9)">💡 Hint</button>
+          <button class="reset-btn" onclick="reset(9)">↺ Reset</button>
+        </div>
+        <div class="output" id="o9"></div>
+      </div>
+      <div class="congrats" id="c9">
+        <div class="cg-emoji">🏆</div>
+        <div class="cg-title">KURS YAKUNLANDI!</div>
+        <div class="cg-text">Siz JavaScript asoslarini to'liq o'rgandingiz va o'z ilovangizni yaratdingiz!</div>
+        <div class="cg-xp">+100 XP — BOOTCAMP TUGADI!</div>
+      </div>
+
+      <!-- FINAL SCREEN after all done -->
+      <div class="final-screen" id="finalScreen" style="display:none;padding:40px 0">
+        <div class="final-icon">🎓</div>
+        <div class="final-title">Tabriklaymiz, <em>dasturchi!</em></div>
+        <p class="final-p">Siz 10 ta darsni yakunladingiz va JavaScript asoslarini o'rgandingiz. Endi React, Node.js yoki Vue.js ga o'tishingiz mumkin!</p>
+        <div class="final-stats">
+          <div class="fstat"><div class="fstat-n" id="finalXP">0</div><div class="fstat-l">Jami XP</div></div>
+          <div class="fstat"><div class="fstat-n">10</div><div class="fstat-l">Dars</div></div>
+          <div class="fstat"><div class="fstat-n">10</div><div class="fstat-l">Mashq</div></div>
+        </div>
+        <p style="color:var(--muted2);font-size:14px">🚀 Keyingi qadam: <span class="tag">React.js</span> <span class="tag g">Node.js</span> <span class="tag y">TypeScript</span></p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ========= DATA =========
+const LESSONS = [
+  { title:"JavaScript nima?", tag:"Dars 1", xp:20 },
+  { title:"O'zgaruvchilar", tag:"Dars 2", xp:25 },
+  { title:"Funksiyalar", tag:"Dars 3", xp:30 },
+  { title:"Massivlar", tag:"Dars 4", xp:35 },
+  { title:"Obyektlar", tag:"Dars 5", xp:35 },
+  { title:"DOM", tag:"Dars 6", xp:40 },
+  { title:"LocalStorage", tag:"Dars 7", xp:40 },
+  { title:"Async/Fetch", tag:"Dars 8", xp:45 },
+  { title:"OOP/Class", tag:"Dars 9", xp:45 },
+  { title:"Yakuniy Loyiha", tag:"Dars 10", xp:100 }
+];
+const TOTAL_XP = LESSONS.reduce((s,l)=>s+l.xp,0);
+
+let done = new Set(JSON.parse(localStorage.getItem('jsbc_done')||'[]'));
+let totalXP = 0;
+let cur = 0;
+let streak = parseInt(localStorage.getItem('jsbc_streak')||'0');
+
+function calcXP(){
+  totalXP = 0;
+  done.forEach(i => { totalXP += LESSONS[i].xp; });
+}
+
+// ========= SIDEBAR BUILD =========
+function buildNav(){
+  const nav = document.getElementById('sbNav');
+  nav.innerHTML = '<div class="sb-section-label">Darslar</div>' +
+    LESSONS.map((l,i)=>`
+      <div class="nav-item ${i===cur?'active':''} ${done.has(i)?'done':''}" id="nav${i}" onclick="go(${i})">
+        <div class="ni-icon">${done.has(i)?'✓':i+1}</div>
+        <div class="ni-info">
+          <div class="ni-title">${l.title}</div>
+          <div class="ni-tag">${l.tag}</div>
+        </div>
+        <div class="ni-xp">+${l.xp}</div>
+      </div>`).join('');
+}
+
+function updateUI(){
+  calcXP();
+  const pct = Math.round(totalXP/TOTAL_XP*100);
+  document.getElementById('sbBar').style.width = pct+'%';
+  document.getElementById('sbXP').textContent = totalXP+' XP';
+  document.getElementById('sbProgress').textContent = done.size+' / '+LESSONS.length+' dars';
+  document.getElementById('tbXP').textContent = totalXP+' XP';
+  document.getElementById('streakCount').textContent = streak;
+  document.getElementById('tbBadge').textContent = LESSONS[cur].tag;
+  document.getElementById('tbTitle').textContent = LESSONS[cur].title;
+  buildNav();
+  localStorage.setItem('jsbc_done', JSON.stringify([...done]));
+}
+
+// ========= NAVIGATE =========
+function go(n){
+  document.getElementById('page-'+cur).classList.remove('active');
+  document.getElementById('page-'+n).classList.add('active');
+  cur = n;
+  updateUI();
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ========= HINT =========
+function hint(n){
+  const h = document.getElementById('h'+n);
+  h.classList.toggle('show');
+}
+
+function reset(n){
+  document.getElementById('e'+n).value='';
+  const o = document.getElementById('o'+n);
+  o.classList.remove('show');
+  o.innerHTML='';
+}
+
+// ========= OUTPUT =========
+function showOut(n, logs){
+  const o = document.getElementById('o'+n);
+  o.classList.add('show');
+  o.innerHTML = '<div class="o-label">▸ Natija</div>' +
+    logs.map(l=>`<div class="${l.t==='err'?'o-err':l.t==='ok'?'o-ok':'o-log'}">${esc(l.v)}</div>`).join('');
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function markDone(n){
+  if(!done.has(n)){
+    done.add(n);
+    streak++;
+    document.getElementById('streakCount').textContent = streak;
+    localStorage.setItem('jsbc_streak', streak);
+    document.getElementById('c'+n).classList.add('show');
+    if(n===9){ showFinal(); }
+    updateUI();
+  }
+}
+
+function showFinal(){
+  document.getElementById('finalXP').textContent = TOTAL_XP;
+  document.getElementById('finalScreen').style.display='block';
+  document.getElementById('finalScreen').scrollIntoView({behavior:'smooth'});
+}
+
+// ========= STANDARD RUN =========
+function run(n){
+  const code = document.getElementById('e'+n).value.trim();
+  if(!code){ showOut(n,[{t:'err',v:'⚠ Kod bo\'sh! Biror narsa yozing.'}]); return; }
+
+  const logs=[];
+  const mc={
+    log:(...a)=>logs.push({t:'log',v:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')}),
+    error:(...a)=>logs.push({t:'err',v:a.join(' ')}),
+    warn:(...a)=>logs.push({t:'warn',v:a.join(' ')})
+  };
+
+  // inject mock localStorage for lesson 6
+  const mockLS = {};
+  const mockStorage = {
+    setItem:(k,v)=>{ mockLS[k]=String(v); },
+    getItem:(k)=>mockLS[k]??null,
+    removeItem:(k)=>{ delete mockLS[k]; },
+    clear:()=>{ Object.keys(mockLS).forEach(k=>delete mockLS[k]); }
+  };
+
+  try{
+    const fn = new Function('console','localStorage', code);
+    fn(mc, mockStorage);
+    if(!logs.length){ showOut(n,[{t:'err',v:'⚠ console.log() chaqirilmadi!'}]); return; }
+    showOut(n, logs);
+    markDone(n);
+  } catch(e){
+    showOut(n,[{t:'err',v:'❌ Xato: '+e.message}]);
+  }
+}
+
+// ========= DOM RUN (lesson 5) =========
+function runDOM(n){
+  const code = document.getElementById('e'+n).value.trim();
+  if(!code){ showOut(n,[{t:'err',v:'⚠ Kod bo\'sh!'}]); return; }
+  // Reset counter
+  document.getElementById('hisoblagich').textContent='0';
+  // Remove old listener by replacing element
+  const old = document.getElementById('btn6');
+  const fresh = old.cloneNode(true);
+  old.parentNode.replaceChild(fresh,old);
+
+  const logs=[];
+  const mc={log:(...a)=>logs.push({t:'log',v:a.join(' ')}),error:(...a)=>logs.push({t:'err',v:a.join(' ')})};
+  try{
+    const fn = new Function('console','document',code);
+    fn(mc, document);
+    showOut(n,[{t:'ok',v:'✅ Kod ishga tushdi! Yuqoridagi tugmani bosib ko\'ring.'}]);
+    markDone(n);
+  } catch(e){
+    showOut(n,[{t:'err',v:'❌ Xato: '+e.message}]);
+  }
+}
+
+function resetDOM5(){
+  reset(5);
+  document.getElementById('hisoblagich').textContent='0';
+  const old = document.getElementById('btn6');
+  const fresh = old.cloneNode(true);
+  old.parentNode.replaceChild(fresh, old);
+}
+
+// ========= ASYNC RUN (lesson 7) =========
+async function runAsync(n){
+  const code = document.getElementById('e'+n).value.trim();
+  if(!code){ showOut(n,[{t:'err',v:'⚠ Kod bo\'sh!'}]); return; }
+
+  showOut(n,[{t:'log',v:'⏳ API dan ma\'lumot olinmoqda...'}]);
+
+  const logs=[];
+  const mc={
+    log:(...a)=>logs.push({t:'log',v:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')}),
+    error:(...a)=>logs.push({t:'err',v:a.join(' ')})
+  };
+
+  try{
+    const fn = new AsyncFunction('console','fetch', code);
+    await fn(mc, window.fetch.bind(window));
+    if(!logs.length) showOut(n,[{t:'err',v:'⚠ console.log() chaqirilmadi!'}]);
+    else{ showOut(n,logs); markDone(n); }
+  } catch(e){
+    showOut(n,[{t:'err',v:'❌ Xato: '+e.message}]);
+  }
+}
+
+// Polyfill AsyncFunction
+const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+
+// ========= TODO APP (live demo) =========
+let todos = [];
+
+function renderTodos(){
+  const list = document.getElementById('todoList');
+  const empty = document.getElementById('emptyMsg');
+  if(!todos.length){ empty.style.display='block'; list.innerHTML=''; return; }
+  empty.style.display='none';
+  list.innerHTML = todos.map(t=>`
+    <li style="${t.done?'opacity:.5;text-decoration:line-through':''}">
+      <span onclick="toggleTodo(${t.id})" style="cursor:pointer;flex:1">${t.done?'✅':'⭕'} ${t.matn}</span>
+      <button class="la-del" onclick="delTodo(${t.id})">✕</button>
+    </li>`).join('');
+  document.getElementById('statTotal').textContent = todos.length;
+  document.getElementById('statDone').textContent = todos.filter(t=>t.done).length;
+  document.getElementById('statLeft').textContent = todos.filter(t=>!t.done).length;
+}
+
+function addTodo(){
+  const inp = document.getElementById('todoInput');
+  const v = inp.value.trim();
+  if(!v) return;
+  todos.push({id:Date.now(), matn:v, done:false});
+  inp.value='';
+  renderTodos();
+}
+
+function toggleTodo(id){
+  todos = todos.map(t=>t.id===id?{...t,done:!t.done}:t);
+  renderTodos();
+}
+
+function delTodo(id){
+  todos = todos.filter(t=>t.id!==id);
+  renderTodos();
+}
+
+function clearDone(){
+  todos = todos.filter(t=>!t.done);
+  renderTodos();
+}
+
+// ========= INIT =========
+calcXP();
+updateUI();
+renderTodos();
+</script>
+</body>
+</html>
